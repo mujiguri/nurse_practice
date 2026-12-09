@@ -128,6 +128,7 @@ img {
   border-radius: 12px;
   background: transparent;
   color: var(--ink);
+  font-size: 19px;   /* 그림 대신 이모지를 넣은 단추의 크기 */
   text-decoration: none;
   cursor: pointer;
 }
@@ -423,22 +424,34 @@ img {
   transition: border-color 0.15s ease;
 }
 
-/* 마우스를 올리면 테두리 색만 바뀐다. 카드를 위로 띄우면 가장자리에서 카드가 떨린다 */
-.grid-card:hover {
-  border-color: var(--mint);
-}
-
-/* 홈의 과목 카드와 과목 안의 대본 카드가 같은 모양이 되도록, 카드마다 위쪽에 색 띠를 둔다 */
+/* 카드 위쪽의 색 띠는 과목 색이다. static/color.js 가 카드마다 --card-color 를 정해 준다 */
 .grid-card {
-  border-top: 5px solid var(--mint);
+  border-top: 5px solid var(--card-color, var(--mint));
 }
 
-.card-grid li:nth-child(2n) .grid-card {
-  border-top-color: var(--sky);
+/* 마우스를 올리면 테두리가 과목 색으로 바뀐다. 카드를 위로 띄우면 가장자리에서 카드가 떨린다 */
+.grid-card:hover {
+  border-color: var(--card-color, var(--mint));
 }
 
-.card-grid li:nth-child(3n) .grid-card {
-  border-top-color: #f59e0b;
+/* 과목 화면의 색 고르기 줄 */
+.color-row {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.color-row[hidden] {
+  display: none;
+}
+
+.color-dot {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--line);
+  cursor: pointer;
 }
 
 .card-title {
@@ -451,13 +464,6 @@ img {
 .card-meta {
   font-size: 13px;
   color: var(--muted);
-}
-
-.card-missed {
-  margin-top: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--coral);
 }
 
 /* ---------- 4번: 술기 상세 화면 (탭 + 준비물 + 대본 + 기록) ---------- */

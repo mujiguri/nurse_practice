@@ -46,13 +46,10 @@
     <ul class="card-grid">
       {% for card in cards %}
       <li>
-        <a class="grid-card" href="{{ url_for('skill_page', skill_name=card['name']) }}">
+        <a class="grid-card" data-subject="{{ card['subject'] }}" href="{{ url_for('skill_page', skill_name=card['name']) }}">
           <strong class="card-title">{{ card["name"] }}</strong>
           <div>
             <div class="card-meta">{{ card["count"] }}회독 🌀, 성공 {{ card["pass_count"] }}회 ✅</div>
-            {% if card["top_missed"] %}
-            <div class="card-missed">자주 실수 {% for n in card["top_missed"] %}{{ n }}번{% if not loop.last %}, {% endif %}{% endfor %}</div>
-            {% endif %}
           </div>
         </a>
       </li>
@@ -66,7 +63,7 @@
     <ul class="card-grid">
       {% for subj_name, cnt in subjects|dictsort %}
       <li>
-        <a class="grid-card" href="{{ url_for('subject_page', subject_name=subj_name) }}">
+        <a class="grid-card" data-subject="{{ subj_name }}" href="{{ url_for('subject_page', subject_name=subj_name) }}">
           <strong class="card-title">{{ subj_name }}</strong>
           <span class="card-meta">대본 {{ cnt }}개</span>
         </a>

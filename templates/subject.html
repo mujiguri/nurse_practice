@@ -22,10 +22,16 @@
     </a>
     <h1 class="page-heading">{{ subject_name }}</h1>
   </div>
-  <a class="icon-btn accent" href="{{ url_for('edit_page', subject=subject_name) }}" aria-label="새 대본 추가">
-    <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
-  </a>
+  <div class="btn-row" style="margin:0;">
+    <button class="icon-btn" id="color-btn" type="button" title="과목 색 바꾸기" aria-label="과목 색 바꾸기">🎨</button>
+    <a class="icon-btn accent" href="{{ url_for('edit_page', subject=subject_name) }}" aria-label="새 대본 추가">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+    </a>
+  </div>
 </div>
+
+<!-- 팔레트 단추를 누르면 나오는 색 동그라미 줄. color.js 가 동그라미를 만든다 -->
+<div class="color-row" id="color-row" data-subject="{{ subject_name }}" hidden></div>
 
 {% if cards|length == 0 %}
   <p class="hint">이 과목에 등록된 대본이 아직 없어요.</p>
@@ -33,13 +39,10 @@
   <ul class="card-grid">
     {% for card in cards %}
     <li>
-      <a class="grid-card" href="{{ url_for('skill_page', skill_name=card['name']) }}">
+      <a class="grid-card" data-subject="{{ subject_name }}" href="{{ url_for('skill_page', skill_name=card['name']) }}">
         <strong class="card-title">{{ card["name"] }}</strong>
         <div>
           <div class="card-meta">{{ card["count"] }}회독 🌀, 성공 {{ card["pass_count"] }}회 ✅</div>
-          {% if card["top_missed"] %}
-          <div class="card-missed">자주 실수 {% for n in card["top_missed"] %}{{ n }}번{% if not loop.last %}, {% endif %}{% endfor %}</div>
-          {% endif %}
         </div>
       </a>
     </li>
