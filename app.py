@@ -33,7 +33,7 @@ plt.rc("axes", unicode_minus=False) # 마이너스 기호 네모로 깨지는거
 app = Flask(__name__) # 플라스크 앱 시작!
 
 
-# ---------- 1. 시간 변환 & 결과 판정 ----------
+# ---------- 1. 시간 변환 & 결과 판정 (4장, 5장, 8장) ----------
 # 초로 들어온 시간을 "07:26" 이런 분:초 글자로 바꿔줌
 # :02d가 두자리 맞추고 빈칸 0 채우는거랫음 (수업때 배운 포맷팅 응용)
 def time_text(seconds):
@@ -87,7 +87,7 @@ def parse_missed_times(text):
     return times
 
 
-# ---------- 2. 대본 .txt 읽고 쓰기 ----------
+# ---------- 2. 대본 .txt 읽고 쓰기 (5장, 6장, 7장, 10장) ----------
 # "1. 손위생을 한다." -> (1, "손위생을 한다.") 로 쪼개는 함수. 번호없으면 (0, 원래줄)
 def split_step_line(line):
     for mark in [".", ")"]:
@@ -204,7 +204,7 @@ def save_note(skill_name, kind, text):
         f.write(text.strip())
 
 
-# ---------- 3. 연습 기록 CSV & 실수 통계 ----------
+# ---------- 3. 연습 기록 CSV & 실수 통계 (7장, 10장) ----------
 # practice_log.csv 읽어서 딕셔너리 리스트로 만들기
 def load_logs():
     logs = []
@@ -283,7 +283,7 @@ def find_log_view(logs, log_id):
     return None
 
 
-# ---------- 4. Pandas 요약 & Matplotlib 그래프 ----------
+# ---------- 4. Pandas 요약 & Matplotlib 그래프 (11장, 12장) ----------
 # CSV를 판다스 데이터프레임으로 불러오기
 def load_df():
     if "practice_log.csv" not in os.listdir(DATA_DIR):

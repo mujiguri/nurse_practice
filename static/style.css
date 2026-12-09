@@ -677,9 +677,12 @@ img {
   color: var(--coral);
 }
 
-#remain-text.is-over {
-  color: var(--coral);
+/* 타이머 밑의 제한 시간. 시작 전에는 8m 처럼 나오고, 시작하면 남은 시간으로 바뀐다 */
+.limit-text {
+  margin: 4px 0 10px;
+  font-size: 19px;
   font-weight: 700;
+  color: var(--coral);
 }
 
 .btn-circle {
@@ -726,7 +729,7 @@ img {
 }
 
 .step-big .step-text {
-  font-size: 21px;
+  font-size: 19px;
   line-height: 1.5;
 }
 
