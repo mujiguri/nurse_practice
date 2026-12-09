@@ -12,7 +12,8 @@ function decorate(text) {
   let html = safeText(text);
   html = html.replace(/\^\^(.+?)\^\^/g, "<b>$1</b>");
   html = html.replace(/==(.+?)==/g, "<mark>$1</mark>");
-  html = html.replace(/__(.+?)__/g, "<u>$1</u>");
+  // 밑줄 표시는 글자를 감쌀 때만 본다. 이름 칸처럼 _____ 만 길게 쓴 빈칸은 그대로 둔다
+  html = html.replace(/(^|[^_])__([^_]+)__(?!_)/g, "$1<u>$2</u>");
   return html;
 }
 
