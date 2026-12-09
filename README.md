@@ -168,5 +168,6 @@ data/memo_○○.txt        술기별 대본 메모 (술기 화면에서 저장�
 data/oral_○○.txt        술기별 구두 지식 (술기 화면에서 저장하면 생김)
 data/practice_log.csv   연습 기록 (연습하면 저절로 생김)
 실행하기.command        맥에서 더블클릭으로 실행
-requirements.txt        필요한 라이브러리 목록
+requirements.txt        필요한 라이브러리 목록 (gunicorn 은 레일웨이에서 앱을 켤 때만 쓴다)
+railway.json            레일웨이에 올릴 때 쓰는 실행 명령
 ```
