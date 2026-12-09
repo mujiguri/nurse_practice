@@ -4,7 +4,7 @@
 대본을 보면서 타이머로 시간을 재고, 실수한 순간 그 단계를 누르면 누른 시각이 찍힌다.
 회차마다 걸린 시간과 실수한 단계가 남고, 자주 실수하는 단계가 대본에 표시되고 그래프로 보인다.
 
-파이썬 코드는 `app.py` 하나(약 490줄)에 다 들어 있다. `templates/`와 `static/`은 화면이다.
+파이썬 코드는 `app.py` 하나(약 510줄)에 다 들어 있다. `templates/`와 `static/`은 화면이다.
 
 ## 실행
 
@@ -24,12 +24,12 @@ python3 app.py
 | 주소 | 화면 | 하는 일 |
 |---|---|---|
 | `/` | 홈 | 과목 카드, 전체 보기, 대본 검색, 새 대본 |
-| `/subject/과목` | 과목 | 그 과목의 대본 카드 |
-| `/skill/술기명` | 술기 | 대본(준비물 체크, 단계별 실수 횟수, 대본 듣기), 지난 기록, 인쇄 |
+| `/subject/과목` | 과목 | 그 과목의 대본 카드, 대본 검색 |
+| `/skill/술기명` | 술기 | 대본(준비물 체크, 단계별 실수 횟수, 대본 듣기, 가리고 외우기), 구두 지식 문답, 대본 메모, 지난 기록, 인쇄 |
 | `/practice/술기명` | 연습 | 타이머(시작, 멈춤), 큰 글씨 대본, 실수한 단계를 누르면 시각 기록, 연습 끝 |
 | `/review/기록번호` | 확인 | 연습 중에 누른 단계 확인, 더 체크하기, 회차 기록 |
 | `/result/기록번호` | 결과 | 성공, 실수, 시간초과, 시간초과+실수 판정 |
-| `/data` | 데이터 | 술기별 요약, 회차별 소요시간 그래프, 단계별 실수 그래프 |
+| `/data` | 데이터 | 고른 술기의 연습 횟수와 성공 횟수, 회차별 소요시간 그래프, 단계별 실수 그래프, 술기별 요약 |
 | `/edit` | 대본 편집 | 새 대본 만들기, 고치기, 지우기, 글자 꾸미기(굵게, 형광펜, 밑줄, 별표), 사진이나 파일로 된 대본을 AI로 옮기기 |
 
 성공 기준: 제한시간 안에 끝내고 실수한 단계가 0개
@@ -39,10 +39,10 @@ python3 app.py
 | 번호 | 내용 | 함수 |
 |---|---|---|
 | 1 | 시간 바꾸기와 결과 판정 | `time_text`, `to_float`, `judge`, `parse_missed_nums`, `parse_missed_times` |
-| 2 | 대본 txt 읽고 쓰기 | `split_step_line`, `parse_script_lines`, `load_all_scripts`, `find_script`, `steps_to_text`, `save_script` |
+| 2 | 대본 txt 읽고 쓰기 | `split_step_line`, `parse_script_lines`, `load_all_scripts`, `find_script`, `steps_to_text`, `save_script`, `load_note`, `save_note` |
 | 3 | 연습 기록 CSV와 실수 통계 | `load_logs`, `save_all_logs`, `count_mistakes`, `top_mistakes`, `build_log_views`, `find_log_view` |
 | 4 | pandas 요약과 matplotlib 그래프 | `load_df`, `summarize_skill`, `draw_time_chart`, `draw_mistake_chart`, `make_skill_card` |
-| 5 | 화면 연결 (Flask) | `@app.route` 가 붙은 함수 13개 |
+| 5 | 화면 연결 (Flask) | `@app.route` 가 붙은 함수 14개 |
 
 1~4번이 핵심 로직이고 수업에서 배운 내용으로 썼다. 5번은 주소마다 1~4번 함수를 불러서 값을 준비하고 화면에 넘긴다.
 
@@ -86,6 +86,21 @@ python3 app.py
 - `#` 으로 시작하는 줄은 무시된다.
 - 파일 이름을 `script_술기이름.txt` 로 해서 `data` 폴더에 넣어도 목록에 나온다.
 - `data`의 대본 3개와 과목(기본간호학1, 기본간호학2)은 예시이므로 학교에서 받은 대본으로 바꿔서 쓴다.
+
+### 대본 메모와 구두 지식
+
+술기 화면의 대본 아래에서 적고 저장하면 `note_save`가 `save_note`를 불러 `data/memo_술기이름.txt`, `data/oral_술기이름.txt`로 저장한다. 두 가지를 함수 하나로 다루려고 종류를 `kind`("memo" 또는 "oral")로 받는다. 회차마다 적는 회차 기록(기록 CSV의 메모 칸)과는 따로다.
+
+구두 지식은 아래처럼 적는다. 물음표로 끝나는 줄이 질문이고, 그 아래 줄이 답이다. 화면에는 질문만 보이고 누르면 답이 열린다.
+
+```
+근육주사 바늘을 넣는 각도는?
+90도
+```
+
+### 가리고 외우기
+
+술기 화면에서 "가리고 외우기"를 누르면 대본 글자가 회색 띠로 가려진다. 다음 단계를 떠올린 뒤 그 단계를 누르면 열린다. `static/study.js`가 하고 파이썬 코드는 쓰지 않는다.
 
 ### 글자 꾸미기
 
@@ -138,11 +153,14 @@ templates/              화면 HTML 9개 (base.html 이 공통 틀)
 static/style.css        화면 모양
 static/timer.js         타이머, 실수한 단계 누르기
 static/voice.js         대본 화면에서 기계 음성으로 대본 읽어 주기
+static/study.js         대본 화면의 가리고 외우기, 구두 지식 문답
 static/mark.js          대본의 굵게, 형광펜, 밑줄, 별표 표시를 화면에서 꾸미기
 static/editor.js        대본 편집 화면의 꾸미기 버튼, AI가 준 글을 칸에 나눠 넣기
 static/myfont.ttf       화면 글꼴
 static/chart_*.png      그래프 그림 (데이터 화면을 열면 저절로 생김)
 data/script_○○.txt      대본 (예시 3개)
+data/memo_○○.txt        술기별 대본 메모 (술기 화면에서 저장하면 생김)
+data/oral_○○.txt        술기별 구두 지식 (술기 화면에서 저장하면 생김)
 data/practice_log.csv   연습 기록 (연습하면 저절로 생김)
 실행하기.command        맥에서 더블클릭으로 실행
 requirements.txt        필요한 라이브러리 목록

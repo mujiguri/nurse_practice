@@ -6,19 +6,25 @@
 {% endblock %}
 
 {% block content %}
+{# 술기별 요약 줄 가운데 지금 고른 술기의 줄을 찾는다. 위 숫자 두 칸은 그 술기의 횟수다 #}
+{% set picked = rows|selectattr("name", "equalto", skill)|first %}
+
+{% if skill %}
+  <h2 class="section-title" style="margin-top:0;">{{ skill }}</h2>
+{% endif %}
+
 <div class="stat-grid">
   <div class="stat-card">
-    <strong>{{ total_count }}</strong>
+    <strong>{% if picked %}{{ picked["count"] }}{% else %}{{ total_count }}{% endif %}</strong>
     <span class="hint">연습 횟수</span>
   </div>
   <div class="stat-card stat-pass">
-    <strong>{{ total_pass }}</strong>
+    <strong>{% if picked %}{{ picked["pass_count"] }}{% else %}{{ total_pass }}{% endif %}</strong>
     <span class="hint">성공 횟수</span>
   </div>
 </div>
 
 {% if skill %}
-  <h2 class="section-title" style="margin-top:4px;">{{ skill }}</h2>
 
   {% if has_chart %}
     <div class="chart-card">
@@ -41,6 +47,7 @@
 {% endif %}
 
 <h2 class="section-title">술기별 요약</h2>
+<p class="hint" style="margin-bottom:10px;">전체 연습 {{ total_count }}회, 성공 {{ total_pass }}회</p>
 
 {% for r in rows %}
 <a class="summary-link {% if r['name'] == skill %}is-selected{% endif %}" href="{{ url_for('data_page', skill=r['name']) }}">

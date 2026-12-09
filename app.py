@@ -161,6 +161,22 @@ def save_script(script):
         f.write("\n".join(lines) + "\n")
 
 
+# 술기별 글(대본 메모, 구두 지식)을 읽는다. kind 는 "memo" 또는 "oral"
+def load_note(skill_name, kind):
+    filename = kind + "_" + skill_name + ".txt"      # 예) memo_근육주사.txt
+    if filename not in os.listdir(DATA_DIR):         # 아직 쓴 적이 없으면 빈 글
+        return ""
+    with open(DATA_DIR + "/" + filename, "r", encoding=FILE_ENC) as f:
+        return f.read()
+
+
+# 술기별 글을 저장한다. 같은 이름의 파일이 있으면 덮어쓴다
+def save_note(skill_name, kind, text):
+    filename = kind + "_" + skill_name + ".txt"
+    with open(DATA_DIR + "/" + filename, "w", encoding=FILE_ENC) as f:
+        f.write(text.strip())
+
+
 # ---------- 3. 연습 기록 CSV & 실수 통계 (7장, 10장) ----------
 def load_logs():
     logs = []
@@ -328,7 +344,16 @@ def skill_page(skill_name):
     views = build_log_views(logs, skill_name)
     views.reverse()
     return render_template("skill.html", script=script, tab=request.args.get("tab", "script"), logs=views,
-                           missed=count_mistakes(logs, skill_name), summary=summarize_skill(load_df(), skill_name))
+                           missed=count_mistakes(logs, skill_name), summary=summarize_skill(load_df(), skill_name),
+                           memo=load_note(skill_name, "memo"), oral=load_note(skill_name, "oral"))
+
+
+# 술기 화면에서 쓴 대본 메모(memo)나 구두 지식(oral)을 저장하고 술기 화면으로 돌아간다
+@app.route("/skill/<skill_name>/note/<kind>", methods=["POST"])
+def note_save(skill_name, kind):
+    if find_script(skill_name) is not None and kind in ["memo", "oral"]:
+        save_note(skill_name, kind, request.form.get("text", "").replace("\r", ""))
+    return redirect(url_for("skill_page", skill_name=skill_name))
 
 
 @app.route("/data")

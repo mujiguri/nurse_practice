@@ -20,7 +20,8 @@ if (voiceBtn) {
     reading = false;
     window.speechSynthesis.cancel();
     clearHighlight();
-    voiceBtn.textContent = "대본 듣기";
+    voiceBtn.textContent = "🔊";
+    voiceBtn.title = "대본 듣기";
     voiceBtn.classList.remove("is-active");
   }
 
@@ -54,7 +55,8 @@ if (voiceBtn) {
 
   voiceBtn.addEventListener("click", function () {
     if (!("speechSynthesis" in window)) {
-      voiceBtn.textContent = "음성 미지원";
+      voiceBtn.textContent = "🔇";
+      voiceBtn.title = "이 브라우저는 음성을 읽어 주지 못해요";
       return;
     }
 
@@ -63,7 +65,8 @@ if (voiceBtn) {
     } else {
       window.speechSynthesis.cancel();
       reading = true;
-      voiceBtn.textContent = "듣기 멈춤";
+      voiceBtn.textContent = "⏹️";
+      voiceBtn.title = "듣기 멈춤";
       voiceBtn.classList.add("is-active");
       readStep(0);
     }

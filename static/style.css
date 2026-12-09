@@ -187,6 +187,19 @@ img {
   color: var(--mint);
 }
 
+/* 아래 탭의 그림. 지금 보고 있는 탭만 색이 보이고 나머지는 흐린 회색이다 */
+.tab-emoji {
+  font-size: 22px;
+  line-height: 1;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.tab-bar a.is-on .tab-emoji {
+  filter: none;
+  opacity: 1;
+}
+
 .bottom-bar {
   flex-shrink: 0;
   padding: 12px 16px;
@@ -330,6 +343,19 @@ img {
   gap: 8px;
   flex-wrap: wrap;
   margin: 12px 0;
+}
+
+/* 글자 대신 이모지 하나만 있는 단추 */
+.btn-emoji {
+  min-width: 46px;
+  padding: 0 10px;
+  font-size: 19px;
+}
+
+/* 과목 화면 맨 위의 검색창 줄 */
+.search-row {
+  display: flex;
+  margin-bottom: 14px;
 }
 
 .btn-row .btn.is-active {
@@ -956,6 +982,58 @@ details.ai-box summary {
   font-size: 14px;
   font-weight: 700;
   color: var(--mint-dark);
+  cursor: pointer;
+}
+
+/* ---------- 가리고 외우기: 가린 단계는 글자 대신 회색 띠만 보인다 (static/study.js) ---------- */
+.is-hiding .step-item {
+  cursor: pointer;
+}
+
+.is-hiding .step-item:not(.is-open) .step-text,
+.is-hiding .step-item:not(.is-open) .step-text * {
+  color: transparent;
+  background: transparent;
+  text-decoration-color: transparent;
+  user-select: none;
+}
+
+.is-hiding .step-item:not(.is-open) .step-text {
+  border-radius: 8px;
+  background: #e3ecf1;
+}
+
+/* ---------- 구두 지식 문답: 질문을 누르면 답이 열린다 ---------- */
+.oral-card {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.oral-card summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.oral-card p {
+  margin: 8px 0 2px;
+  white-space: pre-line;
+  color: var(--mint-dark);
+}
+
+.oral-plain {
+  margin: 6px 0;
+}
+
+details.note-edit {
+  margin-top: 10px;
+}
+
+details.note-edit summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
   cursor: pointer;
 }
 
