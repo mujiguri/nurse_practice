@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}설정 · 술기 연습{% endblock %}
+{% block content %}
+<h1>설정</h1>
+<p class="sub">고르면 바로 바뀌고, settings.csv에 저장돼서 다음에 켜도 그대로예요.</p>
+
+{# 각 묶음의 name이 설정 항목 이름이고, 고른 value가 app.py의 settings_save로 간다.
+   onchange="this.submit()" : 값을 바꾸는 순간 이 폼을 보낸다 ('저장' 버튼을 누른 것과 같다) #}
+<form method="post" action="{{ url_for('settings_page') }}" onchange="this.submit()">
+  <h2>테마</h2>
+  <div class="choices">
+    {% for value, label in themes %}
+    <label><input type="radio" name="테마" value="{{ value }}" {% if settings["테마"] == value %}checked{% endif %}> <span>{{ label }}</span></label>
+    {% endfor %}
+  </div>
+
+  <h2>폰트</h2>
+  <div class="choices">
+    {% for value, label in fonts %}
+    <label><input type="radio" name="폰트" value="{{ value }}" {% if settings["폰트"] == value %}checked{% endif %}> <span>{{ label }}</span></label>
+    {% endfor %}
+  </div>
+
+  <h2>대본 글자 크기</h2>
+  <div class="choices">
+    {% for value, label in sizes %}
+    <label><input type="radio" name="대본글자크기" value="{{ value }}" {% if settings["대본글자크기"] == value %}checked{% endif %}> <span>{{ label }}</span></label>
+    {% endfor %}
+  </div>
+  <p class="step-text sample">3. 대상자에게 자신을 소개하고 대상자를 확인한다.</p>
+
+  <h2>기계 음성 빠르기</h2>
+  <div class="choices">
+    {% for value, label in speeds %}
+    <label><input type="radio" name="음성속도" value="{{ value }}" {% if settings["음성속도"] == value %}checked{% endif %}> <span>{{ label }}</span></label>
+    {% endfor %}
+  </div>
+
+  {# 자바스크립트가 꺼진 브라우저에서만 보이는 저장 버튼 #}
+  <noscript><button class="btn btn-main btn-big">저장</button></noscript>
+</form>
+{% endblock %}

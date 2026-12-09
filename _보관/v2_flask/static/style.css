@@ -1,0 +1,216 @@
+/* =============================================================
+   style.css — 화면 모양 (뼈대)
+   일부러 꾸미지 않았어요. 배치와 크기만 잡아 둔 상태이고,
+   색·폰트·모양은 피그마 디자인이 정해지면 여기에 입힙니다.
+   ============================================================= */
+
+/* ---------- 테마: <html data-theme="..."> 에 따라 색 변수 값이 바뀐다 ---------- */
+html {
+  --bg: #ffffff;       /* 배경 */
+  --text: #111111;     /* 글자 */
+  --sub: #666666;      /* 흐린 글자 */
+  --line: #cccccc;     /* 선 */
+  --warn: #b00020;     /* 실수·시간 초과·삭제 */
+}
+html[data-theme="dark"] {
+  --bg: #111111;
+  --text: #f2f2f2;
+  --sub: #a0a0a0;
+  --line: #444444;
+  --warn: #ff8a80;
+}
+
+/* ---------- 폰트: <html data-font="..."> ---------- */
+html { --font: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+html[data-font="myeongjo"] { --font: "AppleMyungjo", "Batang", serif; }
+html[data-font="nanum"] { --font: "NanumGothic", "Nanum Gothic", sans-serif; }
+
+/* ---------- 기본 ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+a { color: inherit; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+h2 { margin: 28px 0 8px; font-size: 18px; }
+h3 { margin: 0 0 6px; font-size: 16px; }
+p { margin: 6px 0; }
+img, video { max-width: 100%; }
+video { width: 100%; background: #000; }
+audio { display: block; width: 100%; }
+figure { margin: 0; }
+figcaption { margin-bottom: 6px; font-weight: bold; }
+.sub { color: var(--sub); font-size: 14px; font-weight: normal; }
+.warn { color: var(--warn); }
+
+/* ---------- 배치 ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.topbar nav { display: flex; gap: 20px; }
+.brand { font-weight: bold; text-decoration: none; }
+.page { max-width: 1040px; margin: 0 auto; padding: 24px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.grow { flex: 1; min-width: 0; }
+.box { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--line); }
+.center { max-width: 520px; margin: 40px auto; text-align: center; }
+.center .buttons { justify-content: center; margin-top: 20px; }
+
+/* ---------- 버튼 (손가락으로 누르기 좋게 높이 48px 이상) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--text);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-main { background: var(--text); color: var(--bg); }
+.btn-big { min-height: 60px; padding: 0 28px; font-size: 18px; }
+.btn-danger { border-color: var(--warn); color: var(--warn); }
+.btn-small { min-height: 44px; padding: 0 10px; font-size: 14px; }
+.btn:disabled { opacity: 0.35; cursor: default; }       /* 아직 누를 수 없는 버튼 */
+
+/* ---------- 입력 칸 ---------- */
+label, .label { display: block; margin: 12px 0; font-weight: bold; }
+input[type="text"], input[type="number"], select, textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: normal;
+}
+textarea { line-height: 1.6; resize: vertical; }
+input[type="file"] { display: block; margin-top: 4px; font: inherit; font-weight: normal; }
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; vertical-align: -4px; }
+.choices { display: flex; gap: 20px; flex-wrap: wrap; }
+.choices label, .checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  font-weight: normal;
+}
+.checks { margin: 0; padding: 0; list-style: none; }
+.checks input:checked + span { color: var(--sub); text-decoration: line-through; }
+details { margin: 20px 0; }
+summary { min-height: 44px; cursor: pointer; }
+
+/* ---------- 목록·표·탭 ---------- */
+.list { margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.title { font-size: 20px; font-weight: bold; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--sub); font-size: 14px; font-weight: normal; }
+.tabs { display: flex; gap: 24px; margin: 16px 0; border-bottom: 1px solid var(--line); }
+.tabs a { padding: 12px 0; color: var(--sub); text-decoration: none; }
+.tabs a.on { border-bottom: 2px solid var(--text); color: var(--text); font-weight: bold; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grid li { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--line); }
+.locked { opacity: 0.35; }
+.big-emoji { margin: 0; font-size: 44px; line-height: 1.2; }
+.center .big-emoji { font-size: 88px; }
+
+/* ---------- 대본 단계 ---------- */
+.steps { margin: 0; padding: 0; list-style: none; }
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: normal;
+}
+.no { flex: none; min-width: 28px; font-weight: bold; }
+.step-text { margin: 0; white-space: pre-line; }     /* 대본의 줄바꿈을 그대로 보여 준다 */
+.small { color: var(--sub); font-size: 14px; white-space: nowrap; }
+.steps-big .step-text, .steps-big .no, .sample { font-size: var(--script-size); line-height: 1.55; }
+.reading { outline: 2px solid var(--text); outline-offset: 4px; font-weight: bold; }   /* 기계 음성이 읽고 있는 단계 */
+.pick { cursor: pointer; }
+.pick:has(input:checked) { color: var(--warn); font-weight: bold; }   /* 체크한 단계 = 실수한 단계 */
+
+/* ---------- 대본 편집: 단계 줄 (번호는 <ol>이 저절로 매긴다) ---------- */
+.edit-steps { margin: 0; padding-left: 28px; }
+.edit-steps li { margin-bottom: 16px; }
+.edit-steps li::marker { font-weight: bold; }
+.edit-steps .buttons { margin-top: 6px; }
+
+/* ---------- 연습 중 화면: 왼쪽 대본(스크롤) + 오른쪽 도구 ---------- */
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  height: 100vh;
+  height: 100dvh;      /* 아이패드 사파리의 주소창을 뺀 실제 화면 높이 */
+}
+.run-script { padding: 20px 24px; overflow-y: auto; }
+.run-tools { padding: 20px; overflow-y: auto; border-left: 1px solid var(--line); }
+.run-tools .btn-big { width: 100%; margin-bottom: 8px; }
+.timer { display: block; font-size: 72px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.timer.over { color: var(--warn); }
+#preview { transform: scaleX(-1); }     /* 거울처럼 보이게 (저장되는 영상은 그대로) */
+
+/* ---------- 인쇄용 화면 ---------- */
+.print-page { max-width: 800px; margin: 0 auto; padding: 16px 24px; }
+.print-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.print-tools label { margin: 0; font-weight: normal; }
+.print-tools select { display: inline-block; width: auto; }
+.paper { line-height: 1.6; }
+.paper ul, .paper ol { margin: 0; padding: 0; list-style: none; }
+.paper-supplies { columns: 2; }
+.paper-steps li { display: flex; gap: 8px; padding: 4px 0; break-inside: avoid; }
+.paper-steps span { flex: none; font-weight: bold; white-space: nowrap; }
+.paper-memo { margin: 0; font-size: 0.9em; }
+
+@page { margin: 16mm; }
+@media print {
+  .no-print { display: none !important; }
+  .print-page { max-width: none; padding: 0; }
+}
+
+/* ---------- 좁은 화면 (아이패드 세로, 휴대폰) ---------- */
+@media (max-width: 800px) {
+  .two { grid-template-columns: 1fr; }
+  .run { grid-template-columns: 1fr; height: auto; }
+  .run-tools { order: -1; border-left: 0; border-bottom: 1px solid var(--line); }
+  .run-script { overflow: visible; }
+}

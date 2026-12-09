@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ log["술기명"] }} {{ log["회차"] }}회차 · 술기 연습{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('skill_page', skill=log['술기명'], tab='logs') }}">← {{ log["술기명"] }}</a></p>
+<h1>{% if is_new %}{{ log["회차"] }}회차 기록하기{% else %}{{ log["회차"] }}회차 다시 보기{% endif %}</h1>
+<p class="sub">
+  {{ log["날짜"] }} · 소요시간 {{ log["소요"] }} / 제한 {{ log["제한"] }}
+  {% if log["시간초과"] %} · <span class="warn">시간 초과</span>{% endif %}
+  {% if log["결과"] %} · 결과 {{ log["결과"] }} {{ log["스티커"] }}{% endif %}
+</p>
+
+<div class="two">
+  {# ---------- 왼쪽: 영상·녹음 ---------- #}
+  <section>
+    {% for url in log["영상"] %}
+    <video controls playsinline src="{{ url }}"></video>
+    {% endfor %}
+    {% for url in log["녹음"] %}
+    <audio controls src="{{ url }}"></audio>
+    {% endfor %}
+    {% if not log["영상"] and not log["녹음"] %}
+    <p class="sub">이 회차에는 녹화·녹음이 없어요.</p>
+    {% endif %}
+
+    <form class="box" method="post" action="{{ url_for('review_attach', log_id=log['id']) }}" enctype="multipart/form-data">
+      <label>다른 기기로 찍은 영상·녹음 파일 붙이기
+        <input type="file" name="file" accept="video/*,audio/*" required>
+      </label>
+      <button class="btn">붙이기</button>
+    </form>
+
+    <details>
+      <summary>이 기록 삭제</summary>
+      <form method="post" action="{{ url_for('log_delete', log_id=log['id']) }}">
+        <p class="sub">녹화·녹음 파일도 함께 지워지고, 되돌릴 수 없어요.</p>
+        <button class="btn btn-danger">정말 삭제할게요</button>
+      </form>
+    </details>
+  </section>
+
+  {# ---------- 오른쪽: 실수한 단계 체크 + 메모 → 저장 ---------- #}
+  <form method="post" action="{{ url_for('review_page', log_id=log['id']) }}">
+    <h2>실수하거나 빠트린 단계</h2>
+    <p class="sub">해당하는 단계를 체크해 주세요. 없으면 그대로 저장하면 돼요.</p>
+    {% if script["단계"]|length == 0 %}
+    <p class="sub">이 술기의 대본이 지워져서 단계를 보여 줄 수 없어요.</p>
+    {% endif %}
+    <ol class="steps">
+      {% for step in script["단계"] %}
+      <li>
+        <label class="step pick">
+          <input type="checkbox" name="missed" value="{{ step['번호'] }}" {% if step["번호"] in log["실수단계"] %}checked{% endif %}>
+          <span class="no">{{ step["번호"] }}</span>
+          <span class="grow step-text">{{ step["내용"] }}</span>
+        </label>
+      </li>
+      {% endfor %}
+    </ol>
+
+    <label>메모
+      <textarea name="memo" rows="4" placeholder="이번 연습에서 느낀 점, 다음에 주의할 점">{{ log["메모"] }}</textarea>
+    </label>
+    <button class="btn btn-main btn-big">{% if is_new %}저장하고 결과 보기{% else %}고친 내용 저장{% endif %}</button>
+  </form>
+</div>
+{% endblock %}

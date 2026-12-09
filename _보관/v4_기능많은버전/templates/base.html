@@ -1,0 +1,31 @@
+<!doctype html>
+{# 모든 화면의 공통 틀. 테마·폰트·대본 글자 크기는 <html> 태그에 적어 두고 style.css가 읽어 쓴다. #}
+<html lang="ko"
+      data-theme="{% block theme %}{{ settings['테마'] }}{% endblock %}"
+      data-font="{{ settings['폰트'] }}"
+      style="--script-size: {{ settings['대본글자크기'] }}px">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}술기 연습{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% block topbar %}
+<header class="topbar no-print">
+  <a class="brand" href="{{ url_for('home') }}">술기 연습</a>
+  <nav>
+    <a href="{{ url_for('home') }}">내 술기</a>
+    <a href="{{ url_for('stickers_page') }}">스티커판 ({{ sticker_count }})</a>
+    <a href="{{ url_for('settings_page') }}">설정</a>
+  </nav>
+</header>
+{% endblock %}
+
+<main class="{% block main_class %}page{% endblock %}">
+{% block content %}{% endblock %}
+</main>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

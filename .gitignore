@@ -1,0 +1,8 @@
+# 파이썬·맥·도구가 자동으로 만드는 파일
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+.vscode/
+# 앱이 그때그때 다시 그리는 그래프 그림
+static/chart_*.png

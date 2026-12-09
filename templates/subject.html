@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_parts.html" import icon, script_cards %}
+{% block title %}{{ name }}{% endblock %}
+
+{% block bar %}
+<a class="icon-btn" href="{{ url_for('home') }}" aria-label="뒤로">{{ icon("back") }}</a>
+<strong class="bar-title">{{ name }}</strong>
+<a class="icon-btn" href="{{ url_for('edit_page', subject=name) }}" aria-label="이 과목에 새 대본">{{ icon("plus") }}</a>
+{% endblock %}
+
+{% block content %}
+{% if cards|length == 0 %}
+<p class="sub">이 과목에는 대본이 없어요.</p>
+{% endif %}
+{{ script_cards(cards) }}
+{% endblock %}

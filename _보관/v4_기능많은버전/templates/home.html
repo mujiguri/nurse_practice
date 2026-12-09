@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>내 술기</h1>
+  <a class="btn" href="{{ url_for('edit_new') }}">새 대본</a>
+</div>
+
+{% if cards|length == 0 %}
+<p class="sub">아직 대본이 없어요. '새 대본'으로 첫 대본을 추가해 주세요.</p>
+{% endif %}
+
+<ul class="list">
+  {% for card in cards %}
+  <li class="row">
+    <div class="grow">
+      <a class="title" href="{{ url_for('skill_page', skill=card['이름']) }}">{{ card["이름"] }}</a>
+      <p class="sub">
+        제한 {{ card["제한시간"] }}분 · {{ card["단계수"] }}단계 · {{ card["회독"] }}회독 · 성공 {{ card["성공"] }}회
+        {% if card["최근"] %} · 최근 연습 {{ card["최근"] }}{% endif %}
+      </p>
+      {% if card["자주실수"] %}
+      <p class="sub">자주 실수하는 단계: {% for number in card["자주실수"] %}{{ number }}번{% if not loop.last %}, {% endif %}{% endfor %}</p>
+      {% endif %}
+    </div>
+    <a class="btn btn-main" href="{{ url_for('practice_ready', skill=card['이름']) }}">연습 시작</a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_parts.html" import icon %}
+{% block title %}{{ script["술기명"] }} 연습{% endblock %}
+{% block main_class %}run{% endblock %}
+
+{% block bar %}
+<a class="icon-btn" href="{{ url_for('skill_page', skill=script['술기명']) }}" aria-label="기록하지 않고 나가기">{{ icon("back") }}</a>
+<strong class="bar-title">{{ script["술기명"] }}</strong>
+{% endblock %}
+
+{% block content %}
+{# 타이머. 숫자와 버튼은 static/timer.js 가 움직인다. data-limit 은 제한시간(초) #}
+<section class="timer-box">
+  <strong class="timer" id="timer" data-limit="{{ limit_sec }}">00:00.00</strong>
+  <p class="sub" id="remain">제한 {{ "%g"|format(script["제한시간"]) }}분</p>
+  <button class="play" id="play-btn" type="button" aria-label="시작">
+    <span id="play-icon">{{ icon("play") }}</span>
+    <span id="pause-icon" hidden>{{ icon("pause") }}</span>
+  </button>
+</section>
+
+{# 연습 중에 실수한 단계를 누르면 timer.js 가 그때의 시간을 찍는다. data-no 는 단계 번호 #}
+<div class="run-script">
+  <p class="sub">실수한 순간 그 단계를 누르면 시각이 찍혀요. 다시 누르면 지워져요.</p>
+  <ol class="steps steps-big">
+    {% for step in script["단계"] %}
+    <li class="step" data-no="{{ step['번호'] }}">
+      <span class="no">{{ step["번호"] }}</span>
+      <div class="grow">
+        <p class="step-text">{{ step["내용"] }}</p>
+        <p class="warn stamp" hidden></p>
+        {% if missed.get(step["번호"]) %}<p class="sub">지난 실수 {{ missed[step["번호"]] }}회</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endblock %}
+
+{# 이 화면은 탭 바 자리에 '연습 끝' 버튼이 있다.
+   누르면 타이머가 잰 시간(elapsed)과 누른 단계들(missed)이 app.py 의 practice_finish 로 간다 #}
+{% block bottom %}
+<form class="bottombar" method="post" action="{{ url_for('practice_page', skill=script['술기명']) }}">
+  <input type="hidden" name="elapsed" id="elapsed" value="0">
+  <input type="hidden" name="missed" id="missed" value="">
+  <button class="btn btn-main btn-big wide" id="finish-btn" disabled>연습 끝</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='timer.js') }}"></script>
+{% endblock %}

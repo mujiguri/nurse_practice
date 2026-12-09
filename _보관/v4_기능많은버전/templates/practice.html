@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ script["술기명"] }} 연습 준비 · 술기 연습{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('skill_page', skill=script['술기명']) }}">← {{ script["술기명"] }}</a></p>
+<h1>연습 준비</h1>
+<p class="sub">{{ script["술기명"] }} · 제한 {{ limit_text }}분 · {{ script["단계"]|length }}단계</p>
+
+{% if script["준비물"] %}
+<h2>준비물</h2>
+<ul class="checks">
+  {% for item in script["준비물"] %}
+  <li><label><input type="checkbox"> <span>{{ item }}</span></label></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<p class="sub">다음 화면에서 '시작'을 누르면 타이머가 시작돼요.</p>
+<p><a class="btn btn-main btn-big" href="{{ url_for('practice_run', skill=script['술기명']) }}">연습 화면 열기</a></p>
+{% endblock %}

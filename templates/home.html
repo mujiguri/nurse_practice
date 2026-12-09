@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_parts.html" import icon, script_cards %}
+
+{% block bar %}
+{# 검색: 보내면 주소에 ?q=검색어 가 붙어서 홈이 다시 열린다 #}
+<form class="search" method="get" action="{{ url_for('home') }}">
+  <input type="search" name="q" value="{{ word }}" placeholder="대본 검색" aria-label="대본 검색">
+  <button class="icon-btn" aria-label="검색">{{ icon("search") }}</button>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="head">
+  <h1>대본</h1>
+  <div class="buttons">
+    {% if show_all %}
+    <a class="btn btn-small" href="{{ url_for('home') }}">과목별</a>
+    {% else %}
+    <a class="btn btn-small" href="{{ url_for('home', all=1) }}">전체 보기</a>
+    {% endif %}
+    <a class="icon-btn" href="{{ url_for('edit_page') }}" aria-label="새 대본">{{ icon("plus") }}</a>
+  </div>
+</div>
+
+{% if subjects|length == 0 %}
+<p class="sub">아직 대본이 없어요. 오른쪽 위의 + 로 첫 대본을 추가해 주세요.</p>
+
+{% elif show_all %}
+{% if word %}<p class="sub">'{{ word }}' 검색 결과 {{ cards|length }}개</p>{% endif %}
+{{ script_cards(cards) }}
+
+{% else %}
+{# 과목 카드. 누르면 그 과목의 대본들이 나온다 #}
+<ul class="cards">
+  {% for name, count in subjects|dictsort %}
+  <li>
+    <a class="card" href="{{ url_for('subject_page', name=name) }}">
+      <strong class="card-title">{{ name }}</strong>
+      <span class="sub">대본 {{ count }}개</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

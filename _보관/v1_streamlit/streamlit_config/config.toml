@@ -1,0 +1,15 @@
+# Streamlit 설정 파일
+
+[server]
+# 웹캠 녹화 영상을 파이썬으로 보낼 수 있도록 메시지 크기 한도를 넉넉하게 (MB)
+maxMessageSize = 500
+maxUploadSize = 500
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#ff6b8a"
+backgroundColor = "#fffafb"
+secondaryBackgroundColor = "#fdeef2"
+textColor = "#31333f"

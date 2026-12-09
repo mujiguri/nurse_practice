@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ script["술기명"] }} 연습 중 · 술기 연습{% endblock %}
+{% block topbar %}{% endblock %}
+{% block main_class %}run{% endblock %}
+
+{% block content %}
+{# ---------- 왼쪽: 대본 ---------- #}
+<section class="run-script">
+  <h1>{{ script["술기명"] }}</h1>
+  <ol class="steps steps-big">
+    {% for step in script["단계"] %}
+    <li class="step">
+      <span class="no">{{ step["번호"] }}</span>
+      <div class="grow">
+        <p class="step-text">{{ step["내용"] }}</p>
+        {% if missed.get(step["번호"]) %}<p class="warn">지난 실수 {{ missed[step["번호"]] }}회</p>{% endif %}
+        {% for memo in step_memos.get(step["번호"], []) %}
+        <p class="sub">메모 · {{ memo["내용"] }}</p>
+        {% endfor %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{# ---------- 오른쪽: 타이머 · 연습 끝 · 녹화 · 보이스오버 ---------- #}
+<aside class="run-tools">
+  <p class="sub">남은 시간</p>
+  {# timer.js가 이 숫자를 고쳐 쓴다. data-limit = 제한시간(초) #}
+  <strong class="timer" id="timer" data-limit="{{ limit_sec }}">{{ limit_text }}</strong>
+  <p class="sub">제한 {{ limit_text }}</p>
+
+  {# 시작 / 잠깐 멈춤: timer.js(타이머)와 record.js(녹화)가 이 버튼들을 보고 있다.
+     녹화를 쓸 때는 카메라가 준비될 때까지 '시작'이 꺼져 있다 #}
+  <button class="btn btn-main btn-big" id="start-btn" type="button" {% if mode != "none" %}disabled{% endif %}>시작</button>
+  <button class="btn btn-big" id="pause-btn" type="button" hidden>잠깐 멈춤</button>
+
+  {# '연습 끝'을 누르면 타이머가 잰 소요시간(elapsed)과 녹화 파일이 app.py의 practice_finish로 간다 #}
+  <form method="post" action="{{ url_for('practice_finish', skill=script['술기명']) }}"
+        enctype="multipart/form-data" {% if mode != "none" %}data-record="{{ mode }}"{% endif %}>
+    <input type="hidden" name="elapsed" id="elapsed" value="0">
+    {% if mode != "none" %}
+    <input type="file" name="{{ mode }}" hidden>      {# record.js가 녹화 파일을 여기에 넣는다 #}
+    {% endif %}
+    <button class="btn btn-big" id="finish-btn" disabled>연습 끝</button>
+  </form>
+  <p><a href="{{ url_for('skill_page', skill=script['술기명']) }}">기록하지 않고 나가기</a></p>
+
+  {% if mode != "none" %}
+  <h2>녹화</h2>
+  <video id="preview" muted autoplay playsinline hidden></video>
+  <p class="sub" id="record-status">카메라·마이크를 켜는 중…</p>
+  {% endif %}
+
+  <h2>보이스오버</h2>
+  {# voice.js가 대본을 한 단계씩 읽고, 읽는 단계를 강조한다. data-rate = 설정의 빠르기 #}
+  <button class="btn" id="voice-btn" type="button" data-rate="{{ settings['음성속도'] }}">기계 음성으로 듣기</button>
+  {% if my_voice %}
+  <label>내 목소리 <audio controls src="{{ my_voice }}"></audio></label>
+  {% endif %}
+</aside>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='timer.js') }}"></script>
+<script src="{{ url_for('static', filename='voice.js') }}"></script>
+{% if mode != "none" %}
+<script src="{{ url_for('static', filename='record.js') }}"></script>
+{% endif %}
+{% endblock %}

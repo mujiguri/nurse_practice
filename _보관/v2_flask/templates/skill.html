@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}{{ script["술기명"] }} · 술기 연습{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('home') }}">← 내 술기</a></p>
+<div class="head">
+  <div>
+    <h1>{{ script["술기명"] }}</h1>
+    <p class="sub">제한 {{ limit_text }}분 · {{ script["단계"]|length }}단계 · {{ summary["회독"] }}회독 · 성공 {{ summary["성공"] }}회</p>
+  </div>
+  <div class="buttons">
+    <a class="btn" href="{{ url_for('edit_page', skill=script['술기명']) }}">대본 편집</a>
+    <a class="btn" href="{{ url_for('print_page', skill=script['술기명']) }}">인쇄</a>
+    <a class="btn btn-main" href="{{ url_for('practice_ready', skill=script['술기명']) }}">연습 시작</a>
+  </div>
+</div>
+
+{# 탭: 누르면 주소 끝에 ?tab=... 이 붙고, app.py가 그 값을 보고 해당 부분만 보여 준다 #}
+<nav class="tabs">
+  <a href="{{ url_for('skill_page', skill=script['술기명'], tab='script') }}" class="{% if tab == 'script' %}on{% endif %}">대본</a>
+  <a href="{{ url_for('skill_page', skill=script['술기명'], tab='logs') }}" class="{% if tab == 'logs' %}on{% endif %}">지난 회차 ({{ logs|length }})</a>
+  <a href="{{ url_for('skill_page', skill=script['술기명'], tab='memos') }}" class="{% if tab == 'memos' %}on{% endif %}">메모</a>
+  <a href="{{ url_for('skill_page', skill=script['술기명'], tab='stats') }}" class="{% if tab == 'stats' %}on{% endif %}">통계</a>
+</nav>
+
+{# ---------- 대본 ---------- #}
+{% if tab == "script" %}
+{% if script["준비물"] %}
+<h2>준비물</h2>
+<p>{% for item in script["준비물"] %}{{ item }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% endif %}
+
+<h2>보이스오버</h2>
+<div class="box">
+  <h3>기계 음성</h3>
+  <p class="sub">아래 대본을 한 단계씩 읽어 주고, 읽는 단계를 표시해요. 빠르기는 설정에서 바꿔요.</p>
+  {# voice.js가 이 버튼을 보고 있다. data-rate = 설정의 빠르기 #}
+  <button class="btn" id="voice-btn" type="button" data-rate="{{ settings['음성속도'] }}">기계 음성으로 듣기</button>
+</div>
+<div class="box">
+  <h3>내 목소리</h3>
+  {% if my_voice %}
+  <audio controls src="{{ my_voice }}"></audio>
+  {% else %}
+  <p class="sub">대본을 직접 읽어서 녹음해 두면 연습할 때 들을 수 있어요.</p>
+  {% endif %}
+  <div class="buttons">
+    <a class="btn" href="{{ url_for('voice_record', skill=script['술기명']) }}">{% if my_voice %}다시 녹음하기{% else %}녹음하기{% endif %}</a>
+    {% if my_voice %}
+    <form method="post" action="{{ url_for('voice_delete', skill=script['술기명']) }}">
+      <button class="btn">삭제</button>
+    </form>
+    {% endif %}
+  </div>
+  <form method="post" action="{{ url_for('voice_save', skill=script['술기명']) }}" enctype="multipart/form-data">
+    <label>또는 녹음 파일 올리기 <input type="file" name="audio" accept="audio/*" required></label>
+    <button class="btn">올리기</button>
+  </form>
+</div>
+
+<h2>대본</h2>
+<ol class="steps">
+  {% for step in script["단계"] %}
+  <li class="step">
+    <span class="no">{{ step["번호"] }}</span>
+    <div class="grow">
+      <p class="step-text">{{ step["내용"] }}</p>
+      {% if missed.get(step["번호"]) %}<p class="warn">실수 {{ missed[step["번호"]] }}회</p>{% endif %}
+      {% for memo in step_memos.get(step["번호"], []) %}
+      <p class="sub">메모 · {{ memo["내용"] }}</p>
+      {% endfor %}
+    </div>
+    <a class="small" href="{{ url_for('skill_page', skill=script['술기명'], tab='memos', step=step['번호']) }}">메모 쓰기</a>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+{# ---------- 지난 회차 ---------- #}
+{% if tab == "logs" %}
+{% if logs|length == 0 %}
+<p class="sub">아직 연습 기록이 없어요.</p>
+{% else %}
+<table>
+  <tr><th>회차</th><th>날짜</th><th>소요 / 제한</th><th>결과</th><th>실수한 단계</th><th>녹화</th><th>스티커</th><th></th></tr>
+  {% for log in logs %}
+  <tr>
+    <td>{{ log["회차"] }}회차</td>
+    <td>{{ log["날짜"] }}</td>
+    <td>{{ log["소요"] }} / {{ log["제한"] }}</td>
+    <td>{% if log["결과"] %}{{ log["결과"] }}{% else %}기록 미완성{% endif %}</td>
+    <td>{% for number in log["실수단계"] %}{{ number }}번{% if not loop.last %}, {% endif %}{% endfor %}</td>
+    <td>{% if log["영상"] %}영상{% elif log["녹음"] %}녹음{% endif %}</td>
+    <td>{{ log["스티커"] }}</td>
+    <td><a href="{{ url_for('review_page', log_id=log['id']) }}">{% if log["결과"] %}다시 보기{% else %}이어서 적기{% endif %}</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endif %}
+
+{# ---------- 메모 ---------- #}
+{% if tab == "memos" %}
+<form class="box" method="post" action="{{ url_for('memo_add') }}">
+  <input type="hidden" name="skill" value="{{ script['술기명'] }}">
+  <label>어디에 남길까요?
+    <select name="step">
+      <option value="0">술기 전체</option>
+      {% for step in script["단계"] %}
+      <option value="{{ step['번호'] }}" {% if memo_step == step["번호"]|string %}selected{% endif %}>{{ step["번호"] }}. {{ step["내용"].split("\n")[0][:26] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>내용
+    <textarea name="content" rows="3" required placeholder="예) 주사 부위 소독은 안에서 밖으로 둥글게"></textarea>
+  </label>
+  <button class="btn btn-main">메모 저장</button>
+</form>
+
+<h2>술기 전체 메모</h2>
+{% if whole_memos|length == 0 %}<p class="sub">아직 없어요.</p>{% endif %}
+<ul class="list">
+  {% for memo in whole_memos %}
+  <li class="row">
+    <p class="grow step-text">{{ memo["내용"] }}</p>
+    <span class="sub">{{ memo["날짜"] }}</span>
+    <form method="post" action="{{ url_for('memo_delete', memo_id=memo['메모ID']) }}">
+      <input type="hidden" name="skill" value="{{ script['술기명'] }}">
+      <button class="btn">삭제</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+
+<h2>단계별 메모</h2>
+{% if step_memos|length == 0 %}<p class="sub">아직 없어요.</p>{% endif %}
+<ul class="list">
+  {% for step in script["단계"] %}
+  {% for memo in step_memos.get(step["번호"], []) %}
+  <li class="row">
+    <span class="no">{{ step["번호"] }}</span>
+    <p class="grow step-text">{{ memo["내용"] }}</p>
+    <span class="sub">{{ memo["날짜"] }}</span>
+    <form method="post" action="{{ url_for('memo_delete', memo_id=memo['메모ID']) }}">
+      <input type="hidden" name="skill" value="{{ script['술기명'] }}">
+      <button class="btn">삭제</button>
+    </form>
+  </li>
+  {% endfor %}
+  {% endfor %}
+</ul>
+{% endif %}
+
+{# ---------- 통계 ---------- #}
+{% if tab == "stats" %}
+{% if logs|length == 0 %}
+<p class="sub">연습 기록이 쌓이면 그래프가 생겨요.</p>
+{% else %}
+<p>연습 {{ summary["회독"] }}회 · 성공 {{ summary["성공"] }}회 · 평균 {{ summary["평균"] }}{% if summary["최고"] %} · 최고 기록 {{ summary["최고"] }}{% endif %}</p>
+<div class="two">
+  <figure>
+    <figcaption>회차별 소요시간</figcaption>
+    <img src="{{ url_for('chart', kind='time', skill=script['술기명']) }}?v={{ logs|length }}-{{ settings['테마'] }}" alt="회차별 소요시간 그래프">
+  </figure>
+  <figure>
+    <figcaption>자주 실수하는 단계</figcaption>
+    {% if missed %}
+    <img src="{{ url_for('chart', kind='missed', skill=script['술기명']) }}?v={{ logs|length }}-{{ settings['테마'] }}" alt="단계별 실수 횟수 그래프">
+    {% else %}
+    <p class="sub">아직 실수한 단계가 없어요.</p>
+    {% endif %}
+  </figure>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if tab == "script" %}
+<script src="{{ url_for('static', filename='voice.js') }}"></script>
+{% endif %}
+{% endblock %}
