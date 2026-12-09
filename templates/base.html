@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}술기 연습{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="top-bar no-print">
+      {% block top_bar %}
+      <strong class="top-title">핵심기본간호술</strong>
+      {% endblock %}
+    </header>
+
+    <main class="main-area {% block main_class %}{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+
+    {% block bottom_bar %}
+    <nav class="tab-bar no-print">
+      <a href="{{ url_for('data_page') }}" class="{% if request.path == '/data' %}is-on{% endif %}">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M4 20h16"></path>
+          <path d="M7 16v-4"></path>
+          <path d="M12 16V8"></path>
+          <path d="M17 16v-7"></path>
+        </svg>
+        <span>데이터</span>
+      </a>
+      <a href="{{ url_for('home') }}" class="{% if request.path != '/data' %}is-on{% endif %}">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path>
+        </svg>
+        <span>홈</span>
+      </a>
+    </nav>
+    {% endblock %}
+  </div>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

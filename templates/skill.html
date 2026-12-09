@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ script["name"] }}{% endblock %}
+
+{% block top_bar %}
+<a class="icon-btn" href="{{ url_for('subject_page', subject_name=script['subject']) }}" aria-label="뒤로">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+</a>
+<strong class="top-title">{{ script["name"] }}</strong>
+{% endblock %}
+
+{% block content %}
+<h1 class="print-only">{{ script["name"] }} ({{ script["subject"] }}, 제한 {{ "%g"|format(script["limit_min"]) }}분)</h1>
+
+<section class="hero-summary no-print">
+  <p>{{ script["subject"] }} · 제한 {{ "%g"|format(script["limit_min"]) }}분 · {{ script["steps"]|length }}단계 · {{ summary["count"] }}회독 · 성공 {{ summary["pass_count"] }}회</p>
+  <a class="btn btn-primary btn-full" href="{{ url_for('practice_page', skill_name=script['name']) }}">연습 시작</a>
+</section>
+
+<nav class="seg-tabs no-print">
+  <a href="{{ url_for('skill_page', skill_name=script['name'], tab='script') }}" class="{% if tab != 'logs' %}is-on{% endif %}">대본</a>
+  <a href="{{ url_for('skill_page', skill_name=script['name'], tab='logs') }}" class="{% if tab == 'logs' %}is-on{% endif %}">기록 ({{ logs|length }})</a>
+</nav>
+
+{% if tab == 'logs' %}
+  {% if logs|length == 0 %}
+    <div class="panel-card">
+      <p class="hint">아직 연습 기록이 없어요. 위에서 '연습 시작'을 눌러 첫 기록을 남겨 보세요!</p>
+    </div>
+  {% else %}
+    {% for item in logs %}
+    <article class="log-card">
+      <div class="log-card-top">
+        <strong>{{ item["round"] }}회차</strong>
+        <span class="badge {% if item['result'] == '성공' %}badge-pass{% else %}badge-fail{% endif %}">
+          {{ item["result"] or "미완료" }}
+        </span>
+      </div>
+      <p class="hint">{{ item["date"] }}</p>
+      <p style="margin:6px 0;">걸린 시간 <strong>{{ item["elapsed_text"] }}</strong> / 제한 {{ item["limit_text"] }}</p>
+
+      {% if item["missed_nums"] %}
+      <p class="warn-text" style="margin:4px 0;">
+        실수:
+        {% for no in item["missed_nums"] -%}
+          {{ no }}번{% if item["missed_times"].get(no) %} ({{ item["missed_times"][no] }}){% endif %}{% if not loop.last %}, {% endif %}
+        {%- endfor %}
+      </p>
+      {% endif %}
+
+      {% if item["memo"] %}
+      <p class="hint" style="margin-top:6px;">메모: {{ item["memo"] }}</p>
+      {% endif %}
+
+      <div class="log-card-actions">
+        <a class="btn btn-small btn-soft" href="{{ url_for('review_page', log_id=item['id']) }}">고치기</a>
+        <form method="post" action="{{ url_for('log_delete', log_id=item['id']) }}">
+          <button class="btn btn-small btn-danger" type="submit">지우기</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  {% endif %}
+{% else %}
+  <div class="btn-row no-print">
+    <a class="btn btn-small" href="{{ url_for('edit_page', skill=script['name']) }}">대본 편집</a>
+    <button class="btn btn-small" type="button" onclick="window.print()">인쇄</button>
+    <a class="btn btn-small" href="{{ url_for('data_page', skill=script['name']) }}">그래프</a>
+    <button class="btn btn-small btn-soft" id="voice-btn" type="button">대본 듣기</button>
+  </div>
+
+  {% if script["supplies"] %}
+  <section class="panel-card">
+    <h2 class="section-title" style="margin-top:0;">준비물 체크</h2>
+    <ul class="supply-list">
+      {% for item in script["supplies"] %}
+      <li>
+        <label>
+          <input type="checkbox">
+          <span>{{ item }}</span>
+        </label>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="panel-card">
+    <h2 class="section-title" style="margin-top:0;">대본</h2>
+    <ol class="step-list">
+      {% for step in script["steps"] %}
+      <li class="step-item script-step-item" data-step="{{ step['num'] }}">
+        <span class="step-num">{{ step["num"] }}</span>
+        <div class="step-body">
+          <p class="step-text">{{ step["text"] }}</p>
+          {% if missed.get(step["num"]) %}
+          <p class="warn-text" style="margin:4px 0 0;">실수 {{ missed[step["num"]] }}회</p>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='voice.js') }}"></script>
+{% endblock %}

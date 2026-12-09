@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}새 대본 만들기{% else %}대본 편집{% endif %}{% endblock %}
+
+{% block top_bar %}
+{% if is_new %}
+<a class="icon-btn" href="{{ url_for('home') }}" aria-label="뒤로">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+</a>
+<strong class="top-title">새 대본 만들기</strong>
+{% else %}
+<a class="icon-btn" href="{{ url_for('skill_page', skill_name=script['name']) }}" aria-label="뒤로">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+</a>
+<strong class="top-title">대본 편집</strong>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if message %}
+<div class="alert-box">{{ message }}</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('edit_save') }}">
+  <input type="hidden" name="old_name" value="{% if not is_new %}{{ script['name'] }}{% endif %}">
+
+  <label class="field-label">
+    술기 이름
+    <input type="text" name="name" value="{{ script['name'] }}" placeholder="예: 근육주사" {% if not is_new %}readonly{% endif %}>
+    {% if not is_new %}
+    <span class="hint">이름은 연습 기록과 이어져 있어서 바꿀 수 없어요.</span>
+    {% endif %}
+  </label>
+
+  <label class="field-label">
+    과목
+    <input type="text" name="subject" value="{{ script['subject'] }}" placeholder="예: 기간2">
+  </label>
+
+  <label class="field-label">
+    제한시간 (분)
+    <input type="number" name="limit" step="0.5" min="0.5" value="{{ '%g'|format(script['limit_min']) }}">
+  </label>
+
+  <label class="field-label">
+    준비물 <span class="hint" style="font-weight:normal;">한 줄에 하나씩 또는 쉼표로 나눠도 돼요</span>
+    <textarea name="supplies" rows="5" placeholder="손소독제&#10;주사기&#10;알코올 솜">{{ supplies_text }}</textarea>
+  </label>
+
+  <label class="field-label">
+    대본 <span class="hint" style="font-weight:normal;">한 줄에 한 단계씩, 앞에 1. 처럼 번호를 붙이고 대사는 다음 줄에 적어요</span>
+    <textarea name="steps" rows="12" placeholder="1. 손위생을 한다.&#10;2. 대상자를 확인한다.&#10;&quot;성함과 생년월일을 말씀해 주시겠어요?&quot;">{{ steps_text }}</textarea>
+  </label>
+
+  <button class="btn btn-primary btn-full" type="submit">저장</button>
+</form>
+
+{% if not is_new %}
+<details class="danger-zone">
+  <summary>이 대본 삭제</summary>
+  <p class="hint" style="margin:8px 0;">대본 파일만 지워지고, 지금까지의 연습 기록은 남겨 둬요.</p>
+  <form method="post" action="{{ url_for('script_delete', skill_name=script['name']) }}">
+    <button class="btn btn-danger btn-small" type="submit">정말 삭제할게요</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

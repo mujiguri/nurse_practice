@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ script["name"] }} 연습{% endblock %}
+{% block main_class %}practice-layout{% endblock %}
+
+{% block top_bar %}
+<a class="icon-btn" href="{{ url_for('skill_page', skill_name=script['name']) }}" aria-label="나가기">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+</a>
+<strong class="top-title">{{ script["name"] }}</strong>
+{% endblock %}
+
+{% block content %}
+<section class="timer-area">
+  <div class="timer-display" id="timer-display" data-limit="{{ script['limit_sec'] }}">00:00.00</div>
+  <p class="hint" id="remain-text">제한 {{ "%g"|format(script["limit_min"]) }}분</p>
+  <button class="btn-circle" id="toggle-btn" type="button" aria-label="시작 또는 멈춤">
+    <svg id="play-icon" class="icon" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;">
+      <polygon points="8,5 19,12 8,19"></polygon>
+    </svg>
+    <svg id="pause-icon" class="icon" viewBox="0 0 24 24" hidden style="fill:currentColor;stroke:none;">
+      <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+      <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+    </svg>
+  </button>
+</section>
+
+<section class="script-scroll">
+  <p class="hint">실수한 순간 그 단계를 누르면 시각이 찍혀요. 다시 누르면 지워져요.</p>
+  <ol class="step-list step-big">
+    {% for step in script["steps"] %}
+    <li class="step-row" data-step="{{ step['num'] }}">
+      <span class="step-num">{{ step["num"] }}</span>
+      <div class="step-body">
+        <p class="step-text">{{ step["text"] }}</p>
+        <p class="stamp-label" hidden></p>
+        {% if missed.get(step["num"]) %}
+        <p class="hint">지난 실수 {{ missed[step["num"]] }}회</p>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}
+
+{% block bottom_bar %}
+<form class="bottom-bar" id="finish-form" method="post" action="{{ url_for('practice_finish', skill_name=script['name']) }}">
+  <input type="hidden" name="elapsed" id="elapsed-input" value="0">
+  <input type="hidden" name="missed" id="missed-input" value="">
+  <button class="btn btn-primary btn-full" id="finish-btn" type="submit" disabled>연습 끝</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='timer.js') }}"></script>
+{% endblock %}

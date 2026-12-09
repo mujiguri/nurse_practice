@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}대본 홈{% endblock %}
+
+{% block top_bar %}
+<form class="search-form" method="get" action="{{ url_for('home') }}">
+  <input type="search" name="q" value="{{ query }}" placeholder="대본 검색">
+  <button class="icon-btn" type="submit" aria-label="검색">
+    <svg class="icon" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="M20 20l-3.5-3.5"></path>
+    </svg>
+  </button>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <h1 class="page-heading">
+    {% if query %}
+      "{{ query }}" 검색 결과
+    {% elif show_all %}
+      전체 대본
+    {% else %}
+      대본
+    {% endif %}
+  </h1>
+
+  <div class="btn-row" style="margin:0;">
+    {% if show_all %}
+      <a class="btn btn-small" href="{{ url_for('home') }}">과목별</a>
+    {% else %}
+      <a class="btn btn-small btn-soft" href="{{ url_for('home', all=1) }}">전체 보기</a>
+    {% endif %}
+    <a class="icon-btn accent" href="{{ url_for('edit_page') }}" aria-label="새 대본 추가">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+    </a>
+  </div>
+</div>
+
+{% if show_all %}
+  {% if cards|length == 0 %}
+    <p class="hint">찾는 대본이 없어요.</p>
+  {% else %}
+    <ul class="card-grid">
+      {% for card in cards %}
+      <li>
+        <a class="grid-card" href="{{ url_for('skill_page', skill_name=card['name']) }}">
+          <strong class="card-title">{{ card["name"] }}</strong>
+          <div>
+            <div class="card-meta">{{ card["count"] }}회독 · 성공 {{ card["pass_count"] }}회</div>
+            {% if card["top_missed"] %}
+            <div class="card-missed">자주 실수 {% for n in card["top_missed"] %}{{ n }}번{% if not loop.last %}, {% endif %}{% endfor %}</div>
+            {% endif %}
+          </div>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% else %}
+  {% if subjects|length == 0 %}
+    <p class="hint">아직 대본이 없어요. 오른쪽 위 + 버튼으로 첫 대본을 추가해 보세요!</p>
+  {% else %}
+    <ul class="card-grid">
+      {% for subj_name, cnt in subjects.items() %}
+      <li>
+        <a class="grid-card subject-card" href="{{ url_for('subject_page', subject_name=subj_name) }}">
+          <strong class="card-title">{{ subj_name }}</strong>
+          <span class="card-meta">대본 {{ cnt }}개</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endif %}
+{% endblock %}

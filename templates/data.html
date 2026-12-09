@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}데이터 분석{% endblock %}
+
+{% block top_bar %}
+<strong class="top-title">데이터</strong>
+{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card">
+    <strong>{{ total_count }}</strong>
+    <span class="hint">연습 횟수</span>
+  </div>
+  <div class="stat-card stat-pass">
+    <strong>{{ total_pass }}</strong>
+    <span class="hint">성공 횟수</span>
+  </div>
+</div>
+
+{% if skill %}
+  <h2 class="section-title" style="margin-top:4px;">{{ skill }}</h2>
+
+  {% if has_chart %}
+    <div class="chart-card">
+      <img src="{{ url_for('static', filename='chart_time.png') }}?v={{ stamp }}" alt="회차별 소요시간 그래프">
+    </div>
+    {% if has_missed_chart %}
+    <div class="chart-card">
+      <img src="{{ url_for('static', filename='chart_missed.png') }}?v={{ stamp }}" alt="단계별 실수 횟수 그래프">
+    </div>
+    {% else %}
+    <div class="panel-card">
+      <p class="hint">아직 기록된 실수 단계가 없어요. 아주 잘하고 있어요! 👏</p>
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="panel-card">
+      <p class="hint">이 술기는 아직 연습 기록이 없어서 그래프를 그릴 수 없어요.</p>
+    </div>
+  {% endif %}
+{% endif %}
+
+<h2 class="section-title">술기별 요약</h2>
+<p class="hint" style="margin-bottom:10px;">술기를 누르면 위 그래프가 그 술기 것으로 바뀌어요.</p>
+
+{% for r in rows %}
+<a class="summary-link {% if r['name'] == skill %}is-selected{% endif %}" href="{{ url_for('data_page', skill=r['name']) }}">
+  <strong>{{ r["name"] }}</strong>
+  {% if r["count"] > 0 %}
+    <span class="hint">{{ r["count"] }}회독 · 성공 {{ r["pass_count"] }}회 · 평균 {{ r["avg"] }} · 최고 기록 {{ r["best"] }}</span>
+  {% else %}
+    <span class="hint">0회독 · 성공 0회</span>
+  {% endif %}
+</a>
+{% endfor %}
+{% endblock %}

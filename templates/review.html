@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ log["skill"] }} {{ log["round"] }}회차{% endblock %}
+
+{% block top_bar %}
+<a class="icon-btn" href="{{ url_for('skill_page', skill_name=log['skill'], tab='logs') }}" aria-label="뒤로">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+</a>
+<strong class="top-title">{{ log["skill"] }} {{ log["round"] }}회차</strong>
+{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+  <p class="hint" style="margin:0;">{{ log["date"] }}</p>
+  <p style="margin:6px 0 0;">
+    걸린 시간 <strong>{{ log["elapsed_text"] }}</strong> / 제한 {{ log["limit_text"] }}
+    {% if log["result"] %}
+      · <span class="badge {% if log['result'] == '성공' %}badge-pass{% else %}badge-fail{% endif %}">{{ log["result"] }}</span>
+    {% endif %}
+  </p>
+</div>
+
+<form method="post" action="{{ url_for('review_save', log_id=log['id']) }}">
+  <section class="panel-card">
+    <h2 class="section-title" style="margin-top:0;">실수하거나 빠트린 단계</h2>
+    <p class="hint">연습 중에 누른 단계는 체크되어 있고 시각이 옆에 나와요. 빠진 단계를 더 체크하고 저장하세요.</p>
+
+    {% if steps|length == 0 %}
+      <p class="hint">이 술기의 대본이 삭제되어 단계를 표시할 수 없어요.</p>
+    {% endif %}
+
+    <ol class="step-list">
+      {% for step in steps %}
+      <li>
+        <label class="step-check-row">
+          <input
+            type="checkbox"
+            name="missed"
+            value="{{ step['num'] }}"
+            {% if step["num"] in log["missed_nums"] %}checked{% endif %}
+          >
+          <span class="step-num">{{ step["num"] }}</span>
+          <span class="step-text">{{ step["text"] }}</span>
+          {% if log["missed_times"].get(step["num"]) %}
+          <span class="stamp-tag">{{ log["missed_times"][step["num"]] }}</span>
+          {% endif %}
+        </label>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <label class="field-label">
+    메모
+    <textarea name="memo" rows="3" placeholder="이번 연습에서 느낀 점, 다음에 주의할 점">{{ log["memo"] }}</textarea>
+  </label>
+
+  <button class="btn btn-primary btn-full" type="submit">저장하고 결과 보기</button>
+</form>
+
+<details class="danger-zone">
+  <summary>이 기록 삭제</summary>
+  <p class="hint" style="margin:8px 0;">삭제하면 되돌릴 수 없어요.</p>
+  <form method="post" action="{{ url_for('log_delete', log_id=log['id']) }}">
+    <button class="btn btn-danger btn-small" type="submit">정말 삭제할게요</button>
+  </form>
+</details>
+{% endblock %}
