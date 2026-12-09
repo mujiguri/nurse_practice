@@ -40,6 +40,13 @@
     </li>
     {% endfor %}
   </ol>
+
+  {# 구두 지식을 적어 둔 술기는 대본 밑에 질문이 나온다. 질문을 누르면 답이 열린다 (static/study.js) #}
+  {% if oral %}
+  <h2 class="section-title">구두 지식</h2>
+  <div id="oral-list"></div>
+  <textarea id="oral-text" hidden>{{ oral }}</textarea>
+  {% endif %}
 </section>
 {% endblock %}
 
@@ -53,4 +60,5 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='timer.js') }}"></script>
+<script src="{{ url_for('static', filename='study.js') }}"></script>
 {% endblock %}

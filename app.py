@@ -2,12 +2,14 @@
 # 핵심기본간호술 실습시험 혼자 연습할라고 만든 웹 앱!
 # 실행: 터미널에서 python3 app.py 치고 브라우저로 열기
 import os
+import sys
 import csv
 import time
 import pandas as pd # 판다스 불러오기 (줄여서 pd라고 씀)
 import matplotlib
 matplotlib.use("Agg") # 그래프 창(plt.show) 안 띄우고 그림파일로만 저장하게 함.. 이거 안넣으면 맥에서 경고뜸 ㅜ
 import matplotlib.pyplot as plt # 그래프 그리는거
+from matplotlib import font_manager # 글꼴 파일을 그래프 글꼴로 등록할 때 씀
 from flask import Flask, render_template, request, redirect, url_for # 플라스크 웹화면 연결용
 
 # 어느 폴더에서 실행해도 app.py 잇는 폴더 기준으로 data 찾게 해주는거라는데 좀 어렵군.. 암튼 안쓰면 경로 에러남
@@ -21,6 +23,11 @@ DEFAULT_SUBJECT = "과목 없음"
 
 # 그래프 한글 깨지는거 방지 (윈도우는 맑은고딕, 맥은 애플고딕으로 분기함)
 plt.rc("font", family="Malgun Gothic" if os.name == "nt" else "AppleGothic")
+# 레일웨이 서버(리눅스)에는 위 글꼴이 둘 다 없어서 그래프 한글이 네모로 나온다
+# 그래서 리눅스에서는 static 폴더에 있는 글꼴 파일을 등록해서 그래프 글꼴로 쓴다
+if sys.platform.startswith("linux"):
+    font_manager.fontManager.addfont("static/myfont.ttf")
+    plt.rc("font", family=font_manager.FontProperties(fname="static/myfont.ttf").get_name())
 plt.rc("axes", unicode_minus=False) # 마이너스 기호 네모로 깨지는거 방지용
 
 app = Flask(__name__) # 플라스크 앱 시작!
@@ -431,7 +438,8 @@ def practice_page(skill_name):
     script = find_script(skill_name)
     if script is None:
         return redirect(url_for("home"))
-    return render_template("practice.html", script=script, missed=count_mistakes(load_logs(), skill_name))
+    return render_template("practice.html", script=script, missed=count_mistakes(load_logs(), skill_name),
+                           oral=load_note(skill_name, "oral")) # 대본 밑에 구두 지식 질문도 보여 주려고 같이 넘김
 
 
 # '연습 끝' 버튼 누르면 여기로 옴 -> 걸린 시간이랑 누른 실수 단계를 CSV에 저장하고 리뷰 화면으로 이동
