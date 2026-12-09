@@ -114,16 +114,12 @@
 
   <section class="panel-card">
     <h2 class="section-title" style="margin-top:0;">구두 지식</h2>
-    {% if not oral %}
-    <p class="hint">아직 적은 구두 지식이 없어요. 아래에 질문과 답을 적어 두면 질문만 보이고, 누르면 답이 열려요.</p>
-    {% endif %}
     <div id="oral-list"></div>
     <details class="note-edit no-print" {% if not oral %}open{% endif %}>
       <summary>구두 지식 쓰기</summary>
       <form method="post" action="{{ url_for('note_save', skill_name=script['name'], kind='oral') }}">
         <label class="field-label">
-          <span class="hint" style="font-weight:normal;">질문은 물음표로 끝내고, 답은 그 아래 줄에 적어요.</span>
-          <textarea name="text" id="oral-text" rows="6" placeholder="근육주사 바늘을 넣는 각도는?&#10;90도">{{ oral }}</textarea>
+          <textarea name="text" id="oral-text" rows="6" aria-label="구두 지식" placeholder="근육주사 바늘을 넣는 각도는?&#10;90도">{{ oral }}</textarea>
         </label>
         <button class="btn btn-small btn-soft" type="submit">구두 지식 저장</button>
       </form>
@@ -134,8 +130,7 @@
     <h2 class="section-title" style="margin-top:0;">대본 메모</h2>
     <form method="post" action="{{ url_for('note_save', skill_name=script['name'], kind='memo') }}">
       <label class="field-label" style="margin-top:0;">
-        <span class="hint" style="font-weight:normal;">이 술기에서 기억할 것을 적어 둬요. 회차마다 적는 회차 기록과는 따로예요.</span>
-        <textarea name="text" rows="4" placeholder="예: 앰플 꺾을 때 솜으로 감싸기">{{ memo }}</textarea>
+        <textarea name="text" rows="4" aria-label="대본 메모" placeholder="예: 앰플 꺾을 때 솜으로 감싸기">{{ memo }}</textarea>
       </label>
       <button class="btn btn-small btn-soft" type="submit">메모 저장</button>
     </form>
