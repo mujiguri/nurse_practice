@@ -177,6 +177,7 @@ img {
   justify-content: center;
   gap: 3px;
   height: 56px;
+  padding-top: 3px;   /* 글자 아래 여백 때문에 묶음이 위로 떠 보여서 조금 내린다 */
   color: var(--muted);
   font-size: 11px;
   font-weight: 600;
@@ -220,6 +221,21 @@ img {
   margin: 0;
   font-size: 22px;
   font-weight: 800;
+}
+
+/* 과목 화면 제목 줄의 왼쪽: 뒤로 가기와 과목 이름. 이름이 길면 말줄임표로 줄인다 */
+.head-left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin-left: -10px;
+}
+
+.head-left .page-heading {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .section-title {
@@ -352,12 +368,6 @@ img {
   font-size: 19px;
 }
 
-/* 과목 화면 맨 위의 검색창 줄 */
-.search-row {
-  display: flex;
-  margin-bottom: 14px;
-}
-
 .btn-row .btn.is-active {
   border-color: var(--mint);
   background: var(--mint);
@@ -374,7 +384,7 @@ img {
 
 .search-form input {
   flex: 1;
-  min-height: 40px;
+  height: 40px;
   padding: 8px 14px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
@@ -418,18 +428,16 @@ img {
   border-color: var(--mint);
 }
 
-/* 과목 카드에 생기 있는 파스텔 포인트 */
-.subject-card {
-  position: relative;
-  overflow: hidden;
+/* 홈의 과목 카드와 과목 안의 대본 카드가 같은 모양이 되도록, 카드마다 위쪽에 색 띠를 둔다 */
+.grid-card {
   border-top: 5px solid var(--mint);
 }
 
-.card-grid li:nth-child(2n) .subject-card {
+.card-grid li:nth-child(2n) .grid-card {
   border-top-color: var(--sky);
 }
 
-.card-grid li:nth-child(3n) .subject-card {
+.card-grid li:nth-child(3n) .grid-card {
   border-top-color: #f59e0b;
 }
 

@@ -1,28 +1,30 @@
 {% extends "base.html" %}
 {% block title %}{{ subject_name }}{% endblock %}
 
+{# 홈 화면과 줄 맞춤이 같도록 위 줄은 검색창, 그 아래 줄은 제목과 단추로 둔다 #}
 {% block top_bar %}
-<a class="icon-btn" href="{{ url_for('home') }}" aria-label="뒤로">
-  <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
-</a>
-<strong class="top-title">{{ subject_name }}</strong>
-<a class="icon-btn accent" href="{{ url_for('edit_page', subject=subject_name) }}" aria-label="새 대본 추가">
-  <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
-</a>
+<form class="search-form" method="get" action="{{ url_for('home') }}">
+  <input type="search" name="q" placeholder="대본 검색">
+  <button class="icon-btn" type="submit" aria-label="검색">
+    <svg class="icon" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="M20 20l-3.5-3.5"></path>
+    </svg>
+  </button>
+</form>
 {% endblock %}
 
 {% block content %}
-<!-- 홈과 같은 검색창. 찾은 결과는 홈 화면에 나온다 -->
-<div class="search-row no-print">
-  <form class="search-form" method="get" action="{{ url_for('home') }}">
-    <input type="search" name="q" placeholder="대본 검색">
-    <button class="icon-btn" type="submit" aria-label="검색">
-      <svg class="icon" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="M20 20l-3.5-3.5"></path>
-      </svg>
-    </button>
-  </form>
+<div class="section-head">
+  <div class="head-left">
+    <a class="icon-btn" href="{{ url_for('home') }}" aria-label="뒤로">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 class="page-heading">{{ subject_name }}</h1>
+  </div>
+  <a class="icon-btn accent" href="{{ url_for('edit_page', subject=subject_name) }}" aria-label="새 대본 추가">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+  </a>
 </div>
 
 {% if cards|length == 0 %}
@@ -34,7 +36,7 @@
       <a class="grid-card" href="{{ url_for('skill_page', skill_name=card['name']) }}">
         <strong class="card-title">{{ card["name"] }}</strong>
         <div>
-          <div class="card-meta">{{ card["count"] }}회독, 성공 {{ card["pass_count"] }}회</div>
+          <div class="card-meta">{{ card["count"] }}회독 🌀, 성공 {{ card["pass_count"] }}회 ✅</div>
           {% if card["top_missed"] %}
           <div class="card-missed">자주 실수 {% for n in card["top_missed"] %}{{ n }}번{% if not loop.last %}, {% endif %}{% endfor %}</div>
           {% endif %}
