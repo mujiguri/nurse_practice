@@ -16,7 +16,7 @@
   <div class="info-row">
     <div><strong>{{ "%g"|format(script["limit_min"]) }}분</strong><span>제한</span></div>
     <div><strong>{{ script["steps"]|length }}</strong><span>단계</span></div>
-    <div><strong>{{ summary["count"] }}</strong><span>회독</span></div>
+    <div><strong>{{ summary["count"] }}</strong><span>회독 🌀</span></div>
     <div><strong>{{ summary["pass_count"] }}</strong><span>성공 ✅</span></div>
   </div>
   <a class="btn btn-primary btn-full" href="{{ url_for('practice_page', skill_name=script['name']) }}">연습 시작</a>
@@ -54,7 +54,7 @@
       {% endif %}
 
       {% if item["memo"] %}
-      <p class="hint" style="margin-top:6px;">메모: {{ item["memo"] }}</p>
+      <p class="hint" style="margin-top:6px;">회차 기록: {{ item["memo"] }}</p>
       {% endif %}
 
       <div class="log-card-actions">
