@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}술기 연습{% endblock %}</title>
+  <!-- 글꼴 파일을 먼저 받아 둬서, 화면이 뜬 뒤에 글꼴이 바뀌며 글자가 밀리는 일을 줄인다 -->
+  <link rel="preload" href="{{ url_for('static', filename='myfont.ttf') }}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -39,6 +41,8 @@
     {% endblock %}
   </div>
 
+  <!-- 대본 글자의 굵게, 형광펜, 밑줄, 별표 표시를 꾸며 준다 -->
+  <script src="{{ url_for('static', filename='mark.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

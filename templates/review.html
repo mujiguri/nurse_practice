@@ -14,7 +14,7 @@
   <p style="margin:6px 0 0;">
     걸린 시간 <strong>{{ log["elapsed_text"] }}</strong> / 제한 {{ log["limit_text"] }}
     {% if log["result"] %}
-      · <span class="badge {% if log['result'] == '성공' %}badge-pass{% else %}badge-fail{% endif %}">{{ log["result"] }}</span>
+      <span class="badge {% if log['result'] == '성공' %}badge-pass{% else %}badge-fail{% endif %}">{{ log["result"] }}</span>
     {% endif %}
   </p>
 </div>

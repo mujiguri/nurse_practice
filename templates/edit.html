@@ -20,6 +20,38 @@
 <div class="alert-box">{{ message }}</div>
 {% endif %}
 
+{% if is_new %}
+<details class="ai-box">
+  <summary>사진이나 파일로 된 대본을 AI로 옮기기</summary>
+  <label class="field-label">
+    1. 이 글을 복사해서 제미나이 같은 AI에게 대본 사진, PDF, 한글 파일과 같이 보내요
+    <textarea id="ai-prompt" rows="6" readonly>첨부한 파일은 간호 술기 실습시험 대본이야. 내용을 바꾸거나 줄이지 말고 아래 형식 그대로 글로만 옮겨 줘. 설명이나 인사말은 붙이지 마.
+
+술기명: (술기 이름)
+과목: (과목 이름. 모르면 비워 둬)
+제한시간: (분 단위 숫자만. 모르면 10)
+
+[준비물]
+- 준비물을 한 줄에 하나씩
+
+[대본]
+1. 첫 번째 단계
+"그 단계에서 하는 대사는 다음 줄에 큰따옴표로"
+2. 두 번째 단계
+
+규칙: 단계 번호는 1부터 차례로 붙여. 표나 굵은 글씨 같은 꾸밈은 쓰지 마.</textarea>
+  </label>
+  <button class="btn btn-small btn-soft" id="copy-btn" type="button">프롬프트 복사</button>
+
+  <label class="field-label">
+    2. AI가 준 글을 통째로 붙여 넣고 버튼을 눌러요
+    <textarea id="ai-result" rows="5" placeholder="AI가 준 글을 여기에 붙여 넣기"></textarea>
+  </label>
+  <button class="btn btn-small btn-soft" id="fill-btn" type="button">아래 칸에 채우기</button>
+  <p class="hint" id="fill-hint"></p>
+</details>
+{% endif %}
+
 <form method="post" action="{{ url_for('edit_save') }}">
   <input type="hidden" name="old_name" value="{% if not is_new %}{{ script['name'] }}{% endif %}">
 
@@ -40,6 +72,14 @@
     제한시간 (분)
     <input type="number" name="limit" step="0.5" min="0.5" value="{{ '%g'|format(script['limit_min']) }}">
   </label>
+
+  <div class="tool-row">
+    <button class="btn btn-small" type="button" data-mark="^^"><b>굵게</b></button>
+    <button class="btn btn-small" type="button" data-mark="=="><mark>형광펜</mark></button>
+    <button class="btn btn-small" type="button" data-mark="__"><u>밑줄</u></button>
+    <button class="btn btn-small" type="button" id="star-btn">★ 별표</button>
+  </div>
+  <p class="hint" id="tool-hint">준비물이나 대본에서 글자를 끌어서 고른 뒤 누르세요. 별표는 대본의 단계 줄을 누른 뒤 누르세요.</p>
 
   <label class="field-label">
     준비물 <span class="hint" style="font-weight:normal;">한 줄에 하나씩 또는 쉼표로 나눠도 돼요</span>
@@ -63,4 +103,8 @@
   </form>
 </details>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='editor.js') }}"></script>
 {% endblock %}

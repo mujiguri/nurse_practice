@@ -41,15 +41,15 @@
 {% endif %}
 
 <h2 class="section-title">술기별 요약</h2>
-<p class="hint" style="margin-bottom:10px;">술기를 누르면 위 그래프가 그 술기 것으로 바뀌어요.</p>
 
 {% for r in rows %}
 <a class="summary-link {% if r['name'] == skill %}is-selected{% endif %}" href="{{ url_for('data_page', skill=r['name']) }}">
   <strong>{{ r["name"] }}</strong>
   {% if r["count"] > 0 %}
-    <span class="hint">{{ r["count"] }}회독 · 성공 {{ r["pass_count"] }}회 · 평균 {{ r["avg"] }} · 최고 기록 {{ r["best"] }}</span>
+    <span class="hint">{{ r["count"] }}회독, 성공 {{ r["pass_count"] }}회</span>
+    <span class="hint">평균 {{ r["avg"] }}, 최고 기록 {{ r["best"] }}</span>
   {% else %}
-    <span class="hint">0회독 · 성공 0회</span>
+    <span class="hint">아직 연습 기록이 없어요</span>
   {% endif %}
 </a>
 {% endfor %}

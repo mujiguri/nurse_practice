@@ -64,8 +64,9 @@ toggleBtn.addEventListener("click", function () {
     lastTick = Date.now();
     finishBtn.disabled = false;
   }
-  playIcon.hidden = isRunning;
-  pauseIcon.hidden = !isRunning;
+  // 아이콘이 svg 라서 .hidden 으로는 안 바뀐다. hidden 속성을 직접 붙였다 뗐다 한다
+  playIcon.toggleAttribute("hidden", isRunning);
+  pauseIcon.toggleAttribute("hidden", !isRunning);
   toggleBtn.classList.toggle("is-running", isRunning);
 });
 

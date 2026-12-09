@@ -21,7 +21,7 @@
       <a class="grid-card" href="{{ url_for('skill_page', skill_name=card['name']) }}">
         <strong class="card-title">{{ card["name"] }}</strong>
         <div>
-          <div class="card-meta">{{ card["count"] }}회독 · 성공 {{ card["pass_count"] }}회</div>
+          <div class="card-meta">{{ card["count"] }}회독, 성공 {{ card["pass_count"] }}회</div>
           {% if card["top_missed"] %}
           <div class="card-missed">자주 실수 {% for n in card["top_missed"] %}{{ n }}번{% if not loop.last %}, {% endif %}{% endfor %}</div>
           {% endif %}

@@ -49,7 +49,7 @@
         <a class="grid-card" href="{{ url_for('skill_page', skill_name=card['name']) }}">
           <strong class="card-title">{{ card["name"] }}</strong>
           <div>
-            <div class="card-meta">{{ card["count"] }}회독 · 성공 {{ card["pass_count"] }}회</div>
+            <div class="card-meta">{{ card["count"] }}회독, 성공 {{ card["pass_count"] }}회</div>
             {% if card["top_missed"] %}
             <div class="card-missed">자주 실수 {% for n in card["top_missed"] %}{{ n }}번{% if not loop.last %}, {% endif %}{% endfor %}</div>
             {% endif %}
@@ -64,7 +64,7 @@
     <p class="hint">아직 대본이 없어요. 오른쪽 위 + 버튼으로 첫 대본을 추가해 보세요!</p>
   {% else %}
     <ul class="card-grid">
-      {% for subj_name, cnt in subjects.items() %}
+      {% for subj_name, cnt in subjects|dictsort %}
       <li>
         <a class="grid-card subject-card" href="{{ url_for('subject_page', subject_name=subj_name) }}">
           <strong class="card-title">{{ subj_name }}</strong>
