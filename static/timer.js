@@ -3,7 +3,6 @@
 
 // [1] HTML 요소 가져오기
 const timerDisplay = document.getElementById("timer-display");
-const remainText = document.getElementById("remain-text");
 const toggleBtn = document.getElementById("toggle-btn");
 const playIcon = document.getElementById("play-icon");
 const pauseIcon = document.getElementById("pause-icon");
@@ -42,16 +41,8 @@ function updateTimer() {
   timerDisplay.textContent = formatMinSec(totalSec) + "." + pad2(centiSec);
   elapsedInput.value = elapsedMs > 0 ? Math.max(1, totalSec) : 0;
 
-  const remain = limitSec - totalSec;
-  if (remain < 0) {
-    timerDisplay.classList.add("is-over");
-    remainText.classList.add("is-over");
-    remainText.textContent = "제한시간 " + formatMinSec(-remain) + " 초과";
-  } else if (elapsedMs > 0) {
-    timerDisplay.classList.remove("is-over");
-    remainText.classList.remove("is-over");
-    remainText.textContent = "남은 시간 " + formatMinSec(remain);
-  }
+  // 제한시간을 넘기면 타이머 숫자만 빨갛게 바뀐다. 밑의 제한 시간 글자(8m)는 바뀌지 않는다
+  timerDisplay.classList.toggle("is-over", totalSec > limitSec);
 }
 
 // 시작 / 멈춤 버튼 클릭

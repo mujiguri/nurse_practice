@@ -12,7 +12,7 @@
 {% block content %}
 <section class="timer-area">
   <div class="timer-display" id="timer-display" data-limit="{{ script['limit_sec'] }}">00:00.00</div>
-  <p class="limit-text" id="remain-text">{{ "%g"|format(script["limit_min"]) }}m</p>
+  <p class="limit-text">{{ "%g"|format(script["limit_min"]) }}m</p>
   <button class="btn-circle" id="toggle-btn" type="button" aria-label="시작 또는 멈춤">
     <svg id="play-icon" class="icon" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;">
       <polygon points="8,5 19,12 8,19"></polygon>
